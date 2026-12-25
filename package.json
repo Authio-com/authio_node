@@ -35,7 +35,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "jose": "^5.9.0"
+    "jose": "^6.3.1"
   },
   "devDependencies": {
     "@types/node": "^22.9.0",

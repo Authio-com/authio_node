@@ -2,6 +2,14 @@ import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
 import type { SessionDenylist } from "./webhook";
 
 /**
+ * Signature algorithms Authio issues. ML-DSA-65 (FIPS 204, RFC 9964) is
+ * used only for M2M clients that opted in, and needs a runtime whose
+ * WebCrypto implements it (Node 24.7+). On older runtimes an ML-DSA
+ * token is rejected; EdDSA tokens are unaffected.
+ */
+const ACCEPTED_ALGS = ["EdDSA", "ML-DSA-65"];
+
+/**
  * Authio access-token claim shape.
  *
  * Generic over `TClaims` so customers using the custom-claims
@@ -97,7 +105,7 @@ export class JwtVerifier {
     private readonly sessionDenylist?: SessionDenylist,
   ) {
     this.jwks = createRemoteJWKSet(
-      new URL(this.apiUrl.replace(/\/$/, "") + "/v1/auth/.well-known/jwks.json"),
+      new URL(this.apiUrl.replace(/\/$/, "") + "/v1/auth/.well-known/jwks.json?alg=all"),
       {
         cooldownDuration: 30_000,
         cacheMaxAge: 600_000,
@@ -116,7 +124,7 @@ export class JwtVerifier {
     const { payload } = await jwtVerify(token, this.jwks, {
       issuer: this.issuer,
       audience: this.audience,
-      algorithms: ["EdDSA"],
+      algorithms: ACCEPTED_ALGS,
     });
     if (!payload.sub) {
       throw new Error("authio: token missing sub claim");

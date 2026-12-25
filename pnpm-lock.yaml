@@ -15,8 +15,8 @@ importers:
   .:
     dependencies:
       jose:
-        specifier: ^5.9.0
-        version: 5.10.0
+        specifier: ^6.3.1
+        version: 6.3.1
     devDependencies:
       '@types/node':
         specifier: ^22.9.0
@@ -575,8 +575,8 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
-  jose@5.10.0:
-    resolution: {integrity: sha512-s+3Al/p9g32Iq+oqXxkW//7jk2Vig6FF1CFqzVXoTUXt2qz89YWbL+OwS17NFYEvxC35n0FKeGO2LGYSxeM2Gg==}
+  jose@6.3.1:
+    resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
 
   joycon@3.1.1:
     resolution: {integrity: sha512-34wB/Y7MW7bzjKRjUKTa46I2Z7eV62Rkhva+KkopW7Qvv/OSWBqvkSY7vusOPrNuZcUG3tApvdVgNB8POj3SPw==}
@@ -1343,7 +1343,7 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
-  jose@5.10.0: {}
+  jose@6.3.1: {}
 
   joycon@3.1.1: {}
 
