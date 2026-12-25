@@ -4,6 +4,16 @@ All notable changes to `@useauthio/node` are documented here. This
 project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Accepts ML-DSA-65 (FIPS 204, RFC 9964) access tokens, issued to M2M
+  clients that opt in. Verifying one needs Node 24.7 or newer. EdDSA
+  tokens verify as before on every supported version.
+
+### Changed
+- `jose` 5 → 6.
+
 ## [0.6.0] — 2026-10-10
 
 ### Added
