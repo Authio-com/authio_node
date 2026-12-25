@@ -1,6 +1,6 @@
 {
   "name": "@useauthio/node",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Authio server-side SDK for Node.js, Bun, Deno, and edge runtimes.",
   "author": "Authio",
   "license": "MIT",
@@ -28,8 +28,8 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsup src/index.ts --format esm,cjs --dts --clean --out-dir dist",
-    "dev": "tsup src/index.ts --format esm,cjs --dts --watch --out-dir dist",
+    "build": "tsup",
+    "dev": "tsup --watch",
     "lint": "eslint . --max-warnings=0",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"

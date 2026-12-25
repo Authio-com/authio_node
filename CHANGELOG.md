@@ -4,7 +4,7 @@ All notable changes to `@useauthio/node` are documented here. This
 project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.7.0] — 2026-12-24
 
 ### Added
 - Accepts ML-DSA-65 (FIPS 204, RFC 9964) access tokens, issued to M2M
@@ -12,7 +12,8 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   tokens verify as before on every supported version.
 
 ### Changed
-- `jose` 5 → 6.
+- `jose` 5 → 6. It is ESM-only, so the CommonJS build now bundles it and
+  `require("@useauthio/node")` keeps working on every Node 20 release.
 
 ## [0.6.0] — 2026-10-10
 
