@@ -1,3 +1,4 @@
+import { USER_AGENT } from "./version";
 import { AuthioError } from "./errors";
 import { createDPoPProof, type DPoPKey } from "./dpop";
 import { JwtVerifier } from "./jwks";
@@ -153,7 +154,7 @@ export class Authio {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "user-agent": "authio-node/0.1.0",
+        "user-agent": USER_AGENT,
       },
       body: JSON.stringify(input),
     });
@@ -183,7 +184,7 @@ export class Authio {
       method,
       headers: {
         "content-type": "application/json",
-        "user-agent": "authio-node/0.1.0",
+        "user-agent": USER_AGENT,
         authorization: `Bearer ${this.apiKey}`,
       },
       body: body ? JSON.stringify(body) : undefined,
@@ -219,7 +220,7 @@ export class Authio {
       method,
       headers: {
         "content-type": "application/json",
-        "user-agent": "authio-node/0.2.0",
+        "user-agent": USER_AGENT,
         authorization: `Bearer ${accessToken}`,
       },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -757,7 +758,7 @@ class SessionsAPI {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "user-agent": "authio-node/0.1.0",
+        "user-agent": USER_AGENT,
         ...(input.dpopKey
           ? { DPoP: await createDPoPProof(input.dpopKey, "POST", refreshUrl) }
           : {}),

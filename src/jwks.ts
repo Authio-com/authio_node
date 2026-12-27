@@ -1,5 +1,6 @@
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
 import type { SessionDenylist } from "./webhook";
+import { SDK } from "./version";
 
 /**
  * Signature algorithms Authio issues. ML-DSA-65 (FIPS 204, RFC 9964) is
@@ -103,12 +104,18 @@ export class JwtVerifier {
      * session. Use a shared adapter (Redis) on multi-instance deploys.
      */
     private readonly sessionDenylist?: SessionDenylist,
+    /** `name/version` of the library wrapping this one; it reports its own name. */
+    sdk: string = SDK,
   ) {
     this.jwks = createRemoteJWKSet(
       new URL(this.apiUrl.replace(/\/$/, "") + "/v1/auth/.well-known/jwks.json?alg=all"),
       {
         cooldownDuration: 30_000,
         cacheMaxAge: 600_000,
+        headers: {
+          "X-Authio-SDK": sdk,
+          ...(projectId ? { "X-Authio-Project": projectId } : {}),
+        },
       },
     );
   }

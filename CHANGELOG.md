@@ -4,6 +4,16 @@ All notable changes to `@useauthio/node` are documented here. This
 project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.1] — 2026-12-27
+
+### Fixed
+- Requests now carry the real library version. Every earlier release sent
+  `0.1.0` or `0.2.0`, whatever was installed.
+
+### Added
+- Fetching the signing keys sends the library version and, when `projectId`
+  is set, the project id, so Authio can show which version an app runs.
+
 ## [0.7.0] — 2026-12-24
 
 ### Added
