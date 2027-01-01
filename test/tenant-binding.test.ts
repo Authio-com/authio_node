@@ -1,7 +1,9 @@
 import { createServer, type Server } from "node:http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SignJWT, exportJWK, generateKeyPair } from "jose";
+import { Authio } from "../src/client";
 import { JwtVerifier } from "../src/jwks";
+import { AuthioError } from "../src/errors";
 
 /**
  * Authio signs every tenant's tokens with the same key, issuer and
@@ -107,14 +109,36 @@ describe("JwtVerifier tenant binding", () => {
     await expect(verifier.verify(token)).rejects.toThrow(/no project_id claim/);
   });
 
-  it("warns when no projectId is configured, and stays permissive", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  it("refuses to verify when no projectId is configured", async () => {
     const token = await mint({ sub: "user_x", project_id: "proj_anyone" });
     const verifier = new JwtVerifier(apiUrl, ISSUER, AUDIENCE);
 
+    const err = await verifier.verify(token).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(AuthioError);
+    expect((err as AuthioError).code).toBe("config_error");
+    expect((err as Error).message).toMatch(/projectId/);
+    expect((err as Error).message).toMatch(/AUTHIO_PROJECT_ID/);
+  });
+
+  it("accepts any project only with the explicit allowAnyProject opt-out", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const token = await mint({ sub: "user_x", project_id: "proj_anyone" });
+    const verifier = new JwtVerifier(apiUrl, ISSUER, AUDIENCE, undefined, undefined, undefined, true);
+
     const claims = await verifier.verify(token);
     expect(claims.sub).toBe("user_x");
-    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/no projectId configured/));
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("does not treat a machine token as a person unless allowM2M is set", async () => {
+    const base = { apiKey: "sk_test_abc", apiUrl, authCoreUrl: apiUrl, jwtIssuer: ISSUER, jwtAudience: AUDIENCE, projectId: "proj_victim" };
+    for (const kind of [{ token_type: "m2m" }, { token_use: "m2m" }]) {
+      const token = await mint({ sub: "client_svc", project_id: "proj_victim", ...kind });
+      expect(await new Authio(base).sessions.verify(token)).toBeNull();
+      expect((await new Authio({ ...base, allowM2M: true }).sessions.verify(token))?.userId).toBe("client_svc");
+    }
+    const person = await mint({ sub: "user_x", project_id: "proj_victim", token_use: "session" });
+    expect((await new Authio(base).sessions.verify(person))?.userId).toBe("user_x");
   });
 
   it("still enforces issuer and audience", async () => {

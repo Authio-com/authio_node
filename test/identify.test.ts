@@ -27,7 +27,7 @@ it("says which library and project is fetching the signing keys", async () => {
   const url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
   const token = "eyJhbGciOiJFZERTQSIsImtpZCI6ImsifQ.eyJzdWIiOiJ1In0.AAAA";
   await new JwtVerifier(url, "i", "a", "proj_1").verify(token).catch(() => {});
-  await new JwtVerifier(url, "i", "a", undefined, undefined, "svelte/9.9.9").verify(token).catch(() => {});
+  await new JwtVerifier(url, "i", "a", undefined, undefined, "svelte/9.9.9", true).verify(token).catch(() => {});
   await new Promise((r) => server.close(r));
   expect(seen[0]).toMatchObject({ "x-authio-sdk": `node/${pkg.version}`, "x-authio-project": "proj_1" });
   expect(seen[1]?.["x-authio-sdk"]).toBe("svelte/9.9.9");

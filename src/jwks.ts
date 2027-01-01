@@ -1,4 +1,5 @@
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
+import { AuthioError } from "./errors";
 import type { SessionDenylist } from "./webhook";
 import { SDK } from "./version";
 
@@ -88,8 +89,6 @@ export type AuthioClaims<TClaims extends Record<string, unknown> = Record<string
  */
 export class JwtVerifier {
   private readonly jwks: ReturnType<typeof createRemoteJWKSet>;
-  /** One-time warning latches, so a busy server logs once, not per request. */
-  private warnedNoProjectConfigured = false;
 
   constructor(
     private readonly apiUrl: string,
@@ -106,6 +105,12 @@ export class JwtVerifier {
     private readonly sessionDenylist?: SessionDenylist,
     /** `name/version` of the library wrapping this one; it reports its own name. */
     sdk: string = SDK,
+    /**
+     * Skip the tenant check on purpose. Defaults to false. Only for tooling
+     * that verifies tokens for several Authio projects. Without a projectId
+     * and without this flag, verify() throws config_error.
+     */
+    private readonly allowAnyProject: boolean = false,
   ) {
     this.jwks = createRemoteJWKSet(
       new URL(this.apiUrl.replace(/\/$/, "") + "/v1/auth/.well-known/jwks.json?alg=all"),
@@ -128,6 +133,18 @@ export class JwtVerifier {
   async verify<TClaims extends Record<string, unknown> = Record<string, never>>(
     token: string,
   ): Promise<AuthioClaims<TClaims>> {
+    // Refuse before any JWKS request: without a project id the tenant
+    // check cannot run, and a verifier must not accept tokens that way.
+    if (!this.projectId && !this.allowAnyProject) {
+      throw new AuthioError({
+        code: "config_error",
+        message:
+          "authio: token verification needs your project id. Set projectId on the Authio client " +
+          "or the AUTHIO_PROJECT_ID environment variable. Only tooling that verifies tokens for " +
+          "several projects should set allowAnyProject: true.",
+        status: 0,
+      });
+    }
     const { payload } = await jwtVerify(token, this.jwks, {
       issuer: this.issuer,
       audience: this.audience,
@@ -168,15 +185,8 @@ export class JwtVerifier {
   private assertTenant(payload: JWTPayload): void {
     const claimed = typeof payload.project_id === "string" ? payload.project_id : undefined;
 
+    // Only reached without a projectId when allowAnyProject was set.
     if (!this.projectId) {
-      if (!this.warnedNoProjectConfigured) {
-        this.warnedNoProjectConfigured = true;
-        console.warn(
-          "authio: no projectId configured, so tokens are not checked against your tenant. " +
-            "Any Authio-issued token will verify here, including one minted in someone else's project. " +
-            "Pass projectId to the Authio client to enable the check.",
-        );
-      }
       return;
     }
 

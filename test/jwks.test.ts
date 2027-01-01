@@ -18,9 +18,15 @@ describe("Authio client", () => {
     const c = new Authio({
       apiKey: "sk_test_abc",
       apiUrl: "https://api.test",
+      projectId: "proj_test",
     });
     const result = await c.sessions.verify("not.a.jwt");
     expect(result).toBeNull();
+  });
+
+  it("throws config_error rather than null when no projectId is configured", async () => {
+    const c = new Authio({ apiKey: "sk_test_abc", apiUrl: "https://api.test", projectId: undefined });
+    await expect(c.sessions.verify("not.a.jwt")).rejects.toMatchObject({ code: "config_error" });
   });
 
   it("AuthioError carries code and status", () => {
