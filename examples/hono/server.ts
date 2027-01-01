@@ -5,6 +5,7 @@ import { Authio, AuthioError } from "@useauthio/node";
 const authio = new Authio({
   apiKey: process.env.AUTHIO_SECRET_KEY!,
   apiUrl: process.env.AUTHIO_API_URL,
+  projectId: process.env.AUTHIO_PROJECT_ID,
 });
 
 const app = new Hono();

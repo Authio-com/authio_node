@@ -42,10 +42,16 @@ export interface AuthioOptions {
    * creating `ceo@your-company.com` in their own Authio project and
    * presenting that token to your backend.
    *
-   * Omit it and verification behaves as before, with a one-time
-   * warning.
+   * Token verification throws `config_error` while this is unset,
+   * unless `allowAnyProject` is true.
    */
   projectId?: string;
+  /**
+   * Skip the tenant check on purpose. Defaults to false. Only for tooling
+   * that verifies tokens for several Authio projects. Without a projectId
+   * and without this flag, token verification throws `config_error`.
+   */
+  allowAnyProject?: boolean;
   /**
    * Session denylist fed by `handleAuthioWebhook` on session.revoked
    * webhooks (revocation-signals Phase 1). When set, verifyToken /
@@ -125,6 +131,8 @@ export class Authio {
       options.jwtAudience ?? DEFAULT_AUDIENCE,
       projectId,
       options.sessionDenylist,
+      undefined,
+      options.allowAnyProject === true,
     );
     this.sessions = new SessionsAPI(this, this.verifier);
   }
@@ -655,7 +663,9 @@ class SessionsAPI {
         isImpersonation: claims.is_impersonation === true ? true : undefined,
         impersonatorEmail: claims.impersonator_email ?? undefined,
       };
-    } catch {
+    } catch (err) {
+      // A configuration error is not an invalid token. Surface it.
+      if (err instanceof AuthioError && err.code === "config_error") throw err;
       return null;
     }
   }

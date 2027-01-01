@@ -59,6 +59,10 @@ pnpm add @useauthio/node
 # or: npm i @useauthio/node / yarn add @useauthio/node
 ```
 
+## Project ID
+
+Token verification needs your project id. Pass `projectId` to the client, or set `AUTHIO_PROJECT_ID`. Without one, `sessions.verify` throws an `AuthioError` with code `config_error`, and the message names both settings. Every Authio project shares one signing key, so this check is what stops a token from another project being accepted. Only tooling that verifies tokens for several projects on purpose should set `allowAnyProject: true`.
+
 ## Quick start
 
 ```ts
