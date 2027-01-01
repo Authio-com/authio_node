@@ -1,6 +1,7 @@
 import { createServer, type Server } from "node:http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SignJWT, exportJWK, generateKeyPair } from "jose";
+import { Authio } from "../src/client";
 import { JwtVerifier } from "../src/jwks";
 import { AuthioError } from "../src/errors";
 
@@ -127,6 +128,17 @@ describe("JwtVerifier tenant binding", () => {
     const claims = await verifier.verify(token);
     expect(claims.sub).toBe("user_x");
     expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("does not treat a machine token as a person unless allowM2M is set", async () => {
+    const base = { apiKey: "sk_test_abc", apiUrl, authCoreUrl: apiUrl, jwtIssuer: ISSUER, jwtAudience: AUDIENCE, projectId: "proj_victim" };
+    for (const kind of [{ token_type: "m2m" }, { token_use: "m2m" }]) {
+      const token = await mint({ sub: "client_svc", project_id: "proj_victim", ...kind });
+      expect(await new Authio(base).sessions.verify(token)).toBeNull();
+      expect((await new Authio({ ...base, allowM2M: true }).sessions.verify(token))?.userId).toBe("client_svc");
+    }
+    const person = await mint({ sub: "user_x", project_id: "proj_victim", token_use: "session" });
+    expect((await new Authio(base).sessions.verify(person))?.userId).toBe("user_x");
   });
 
   it("still enforces issuer and audience", async () => {

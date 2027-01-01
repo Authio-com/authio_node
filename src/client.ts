@@ -53,6 +53,12 @@ export interface AuthioOptions {
    */
   allowAnyProject?: boolean;
   /**
+   * Let `sessions.verify` accept machine-to-machine tokens. Defaults to
+   * false: their `sub` is a client_id, not a person. `JwtVerifier` still
+   * verifies them either way.
+   */
+  allowM2M?: boolean;
+  /**
    * Session denylist fed by `handleAuthioWebhook` on session.revoked
    * webhooks (revocation-signals Phase 1). When set, verifyToken /
    * sessions.verify reject structurally valid JWTs whose sid was
@@ -134,7 +140,7 @@ export class Authio {
       undefined,
       options.allowAnyProject === true,
     );
-    this.sessions = new SessionsAPI(this, this.verifier);
+    this.sessions = new SessionsAPI(this, this.verifier, options.allowM2M === true);
   }
 
   /**
@@ -622,10 +628,15 @@ const RESERVED_JWT_CLAIMS = new Set([
   "flags",
 ]);
 
+function isM2M(claims: { token_type?: unknown; token_use?: unknown }): boolean {
+  return claims.token_type === "m2m" || claims.token_use === "m2m";
+}
+
 class SessionsAPI {
   constructor(
     private readonly client: Authio,
     private readonly verifier: JwtVerifier,
+    private readonly allowM2M: boolean = false,
   ) {}
 
   /**
@@ -645,6 +656,7 @@ class SessionsAPI {
     if (!accessToken) return null;
     try {
       const claims = await this.verifier.verify<TClaims>(accessToken);
+      if (!this.allowM2M && isM2M(claims)) return null;
       const merged: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(claims)) {
         if (RESERVED_JWT_CLAIMS.has(k)) continue;

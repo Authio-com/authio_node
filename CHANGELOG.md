@@ -9,6 +9,7 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Breaking
 - Token verification requires a project id. With no `projectId` and no `AUTHIO_PROJECT_ID`, `sessions.verify` throws `AuthioError` with code `config_error`, naming both settings. Before, it logged a one-time warning and accepted tokens from any Authio project. Set `projectId` or `AUTHIO_PROJECT_ID`. To opt out on purpose, set `allowAnyProject: true`.
 - `sessions.verify` now rethrows configuration errors. It still returns `null` for invalid tokens.
+- `sessions.verify` returns `null` for machine-to-machine tokens, whose `sub` is a client id and not a person. Set `allowM2M: true` to accept them, or use `JwtVerifier`.
 
 ## [0.7.1] — 2026-12-27
 
